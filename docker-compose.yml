@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        TRT_BASE_IMAGE: ${TRT_BASE_IMAGE:-nvcr.io/nvidia/tensorrt:24.02-py3}
+    image: trt-yolo-realtime:latest
+    container_name: trt-yolo-realtime
+    restart: unless-stopped
+    environment:
+      PYTHONUNBUFFERED: "1"
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+      NVIDIA_DRIVER_CAPABILITIES: ${NVIDIA_DRIVER_CAPABILITIES:-compute,utility,video}
+      SOURCE: ${SOURCE:-assets/sample.mp4}
+      ENGINE_PATH: ${ENGINE_PATH:-models/yolo11n.engine}
+      HTTP_PORT: ${HTTP_PORT:-8000}
+    volumes:
+      - ./models:/workspace/models
+      - ./assets:/workspace/assets
+      - ./outputs:/workspace/outputs
+      - ./configs:/workspace/configs
+    ports:
+      - "${HTTP_PORT:-8000}:8000"
+    gpus: all
+    # Linux webcam example:
+    # devices:
+    #   - /dev/video0:/dev/video0
+    command:
+      [
+        "python3",
+        "-m",
+        "app.main",
+        "--config",
+        "configs/default.yaml",
+        "--source",
+        "${SOURCE:-assets/sample.mp4}",
+        "--engine",
+        "${ENGINE_PATH:-models/yolo11n.engine}",
+        "--serve",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ]

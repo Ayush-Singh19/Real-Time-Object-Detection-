@@ -1,0 +1,49 @@
+source:
+  uri: "assets/sample.mp4"
+  reconnect_attempts: 3
+  reconnect_delay_sec: 2.0
+
+model:
+  backend: "ultralytics"
+  engine: "models/yolo11n.engine"
+  weights: "models/yolo11n.pt"
+  grounding_model_id: "IDEA-Research/grounding-dino-tiny"
+  prompt_labels: null
+  conf: 0.25
+  iou: 0.45
+  text_threshold: 0.25
+  imgsz: 640
+  classes: null
+  device: "cuda:0"
+  debug_fallback_pt: false
+
+tracker:
+  name: "deepsort"
+  max_age: 30
+  n_init: 2
+  max_iou_distance: 0.7
+  iou_match_threshold: 0.3
+  embedder: "mobilenet"
+  embedder_gpu: true
+  embedder_half: true
+
+output:
+  show: false
+  serve: true
+  host: "0.0.0.0"
+  port: 8000
+  save: false
+  output_dir: "outputs"
+  save_csv: true
+  save_json: true
+  window_name: "TensorRT YOLO Detection"
+  video_codec: "mp4v"
+
+runtime:
+  warmup_frames: 5
+  max_frames: 0
+  preview_jpeg_quality: 85
+
+logging:
+  level: "INFO"
+  json_logs: false
